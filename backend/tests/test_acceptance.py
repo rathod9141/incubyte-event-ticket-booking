@@ -90,3 +90,18 @@ def test_cannot_cancel_after_event_starts(client, user_token):
     stored.starts_at = datetime.now(timezone.utc)-timedelta(minutes=1)
     db.commit(); db.close()
     assert client.post(f"/api/bookings/{booking['id']}/cancel", headers=auth(user_token)).status_code == 400
+
+def test_cannot_add_seats_after_event_starts(client):
+    admin = create_admin(client)
+    payload = event_payload("EVT-PAST-SEATS", 5)
+    payload["starts_at"] = (datetime.now(timezone.utc)-timedelta(days=1)).isoformat()
+    event = client.post("/api/events", json=payload, headers=auth(admin)).json()
+
+    response = client.post(
+        f"/api/events/{event['id']}/add-seats",
+        json={"seats": 10},
+        headers=auth(admin)
+    )
+
+    assert response.status_code == 400
+    assert response.json()["detail"] == "Cannot add seats to an event that has already started"
