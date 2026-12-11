@@ -1,195 +1,425 @@
 # Evently — Event Ticket Booking System
 
-A full-stack event discovery and ticket booking application built for the Incubyte Software Craftsperson Apprenticeship TDD Kata. It includes JWT authentication, admin-managed events, event search, seat-safe booking, booking cancellation, a responsive React SPA, automated tests, and deployment configuration.
+A full-stack event discovery and ticket booking application developed for the **Incubyte Software Craftsperson Apprenticeship — TDD Kata**.
 
-## Technology
+Evently allows users to discover events, search and filter listings, book tickets, and manage their bookings. Administrators can create and manage events, update event details, and add seats. The application includes JWT authentication, role-based access control, inventory validation, booking cancellation, automated testing, and a responsive React frontend.
 
-- **Backend:** Python 3.12, FastAPI, SQLAlchemy 2, Pydantic v2
-- **Database:** SQLite locally; PostgreSQL recommended for production
-- **Authentication:** JWT access tokens, bcrypt password hashing, user/admin roles
-- **Frontend:** React 19, Vite, Tailwind CSS 3
-- **Tests:** Pytest, FastAPI TestClient, Vitest, React Testing Library
-- **Deployment:** Render backend + managed PostgreSQL, Vercel frontend
+## Technology Stack
+
+| Layer                    | Technology                    |
+| ------------------------ | ----------------------------- |
+| Backend                  | Python, FastAPI               |
+| ORM                      | SQLAlchemy                    |
+| Validation               | Pydantic                      |
+| Database                 | SQLite                        |
+| Authentication           | JWT, bcrypt                   |
+| Frontend                 | React, Vite                   |
+| Styling                  | Tailwind CSS                  |
+| Backend Testing          | Pytest, FastAPI TestClient    |
+| Frontend Testing         | Vitest, React Testing Library |
+| Deployment Configuration | Render, Vercel                |
 
 ## Features
 
-- Register and log in; protected API routes use bearer JWT tokens.
-- Admin-only create, edit, delete and add-seat operations.
-- Upcoming event listing and search by text/name/venue/category, date range and price range.
-- Ticket booking validates positive integer quantity, event start time and remaining inventory.
-- Booking records retain ticket count, booking-time total, timestamp and confirmed/cancelled status.
-- A user can view their bookings and cancel only their own confirmed booking before the event begins.
-- Cancelling restores the seats; repeated cancellation is rejected.
-- Responsive SPA with discover, search/filter, booking history and admin screens.
+### Authentication and Authorization
 
-## Repository layout
+- User registration and login.
+- JWT-based authentication.
+- Secure password hashing.
+- Role-based access for normal users and administrators.
+- Protected API endpoints.
+
+### Event Management
+
+- Admin-only event creation, updating, and deletion.
+- Add additional seats to existing events.
+- Display upcoming events.
+- Event details include name, description, venue, category, date, ticket price, and seat availability.
+
+### Event Discovery and Search
+
+- Search events by name and text.
+- Filter by venue and category.
+- Filter by date range.
+- Filter by minimum and maximum ticket price.
+
+### Ticket Booking
+
+- Book tickets for available events.
+- Validate ticket quantity.
+- Check event start time and available inventory.
+- Prevent booking beyond available seats.
+- Store booking details and booking-time total.
+
+### Booking Management
+
+- View personal booking history.
+- Cancel confirmed bookings before the event starts.
+- Restore seats when a booking is cancelled.
+- Prevent repeated cancellation.
+- Restrict users to managing their own bookings.
+
+### Frontend
+
+- Responsive React single-page application.
+- Login and registration screens.
+- Event discovery and search.
+- Booking confirmation.
+- Personal booking history.
+- Admin event management.
+
+## Repository Structure
 
 ```text
-backend/       FastAPI application and pytest suite
-frontend/      React + Vite application and Vitest suite
-prompts/       Complete AI conversation exports/copies for this assessment
-screenshots/   Add genuine screenshots after running the application
-render.yaml   Render deployment blueprint
-vercel.json   Vercel SPA routing configuration
+incubyte-event-ticket-booking/
+│
+├── backend/
+│   ├── app/
+│   │   └── main.py
+│   ├── tests/
+│   ├── requirements.txt
+│   ├── .env.example
+│   └── pytest.ini
+│
+├── frontend/
+│   ├── src/
+│   ├── public/
+│   ├── package.json
+│   └── .env.example
+│
+├── prompts/
+│   ├── AI_Interaction_Summary.md
+│   ├── Incubyte_AI_Usage_Disclosure_Final.pptx
+│   ├── README.md
+│   └── chat_history/
+│
+├── screenshots/
+│   ├── 01-login.png
+│   ├── 02-admin-dashboard.png
+│   ├── 03-event-published.png
+│   ├── 04-booking-confirmed.png
+│   ├── 05-booking-cancelled.png
+│   ├── 06-api-docs-1.png
+│   ├── 07-api-docs-2.png
+│   └── 08-tests-passed.png
+│
+├── render.yaml
+├── vercel.json
+├── .gitignore
+└── README.md
 ```
 
-## Run locally
+## Prerequisites
 
-### Prerequisites
-
-- Python 3.12+
-- Node.js 20+
+- Python 3.13
+- Node.js 20 or later
+- npm
 - Git
 
-### 1. Backend
+## Run Locally
+
+### 1. Clone the Repository
 
 ```bash
-cd backend
-python -m venv .venv
-# Windows PowerShell:
-.venv\Scripts\Activate.ps1
-# macOS/Linux:
-# source .venv/bin/activate
-pip install -r requirements.txt
-copy .env.example .env   # Windows; use cp on macOS/Linux
+git clone https://github.com/rathod9141/incubyte-event-ticket-booking.git
+
+cd incubyte-event-ticket-booking
 ```
 
-Edit `.env`. Set a unique, long `SECRET_KEY` and change the admin password. For local development, the default SQLite URL is sufficient.
+### 2. Backend Setup
 
-```bash
+Open PowerShell:
+
+```powershell
+cd backend
+
+python -m venv venv
+
+.\venv\Scripts\Activate.ps1
+
+pip install -r requirements.txt
+
+copy .env.example .env
+```
+
+Configure the `.env` file:
+
+```env
+DATABASE_URL=sqlite:///./event_booking.db
+SECRET_KEY=replace-with-a-long-random-secret
+ACCESS_TOKEN_EXPIRE_MINUTES=60
+CORS_ORIGINS=http://localhost:5173
+ADMIN_EMAIL=admin@example.com
+ADMIN_PASSWORD=ChangeMe123!
+```
+
+Replace the example secret and administrator credentials with strong, unique values. Never commit your actual `.env` file.
+
+Start the backend:
+
+```powershell
 uvicorn app.main:app --reload
 ```
 
-API docs: http://localhost:8000/docs  
-Health check: http://localhost:8000/health
+Backend URL:
 
-The configured admin account is created at application startup if it does not exist. It is controlled by `ADMIN_EMAIL` and `ADMIN_PASSWORD`. Change the example credentials before exposing the service publicly.
+[http://localhost:8000](http://localhost:8000)
 
-### 2. Frontend
+API documentation:
 
-In another terminal:
+[http://localhost:8000/docs](http://localhost:8000/docs)
 
-```bash
+Health check:
+
+[http://localhost:8000/health](http://localhost:8000/health)
+
+The configured administrator account is created at application startup if it does not already exist.
+
+### 3. Frontend Setup
+
+Open another terminal:
+
+```powershell
 cd frontend
+
 npm install
-copy .env.example .env   # Windows; use cp on macOS/Linux
+
+copy .env.example .env
+
 npm run dev
 ```
 
-Open http://localhost:5173. Set `VITE_API_URL` to the backend base URL if it is not `http://localhost:8000`.
+Open the application:
 
-### 3. Run tests
+[http://localhost:5173](http://localhost:5173)
 
-Backend:
+If necessary, configure `VITE_API_URL` in the frontend environment file to point to the backend API.
 
-```bash
+## Running Tests
+
+### Backend Tests
+
+From the project root:
+
+```powershell
 cd backend
-python -m pytest -q
+
+.\venv\Scripts\Activate.ps1
+
+pytest -v
 ```
 
-Frontend:
+**Verified result:**
 
-```bash
+```text
+10 passed, 1 warning
+```
+
+### Frontend Tests
+
+From the project root:
+
+```powershell
 cd frontend
+
 npm install
+
 npm test
+```
+
+**Verified result:**
+
+```text
+Test Files  1 passed (1)
+Tests       2 passed (2)
+```
+
+### Frontend Production Build
+
+```powershell
 npm run build
 ```
 
-Do not claim tests passed until you have run them in your own environment. Save the actual terminal output in the submission as `TEST_REPORT.md` or add it to this README.
+**Result:** Vite production build completed successfully.
 
-## API overview
+## API Endpoints
 
-All event and booking endpoints require `Authorization: Bearer <token>`. Admin operations additionally require an admin account.
+### Authentication
 
-| Method | Endpoint | Access | Purpose |
-|---|---|---|---|
-| POST | `/api/auth/register` | Public | Register |
-| POST | `/api/auth/login` | Public | Login and receive JWT |
-| GET | `/api/auth/me` | User | Current user |
-| POST | `/api/events` | Admin | Create event |
-| GET | `/api/events` | User | Upcoming events |
-| GET | `/api/events/search` | User | Filter events |
-| PUT | `/api/events/{id}` | Admin | Update event |
-| DELETE | `/api/events/{id}` | Admin | Delete event without booking history |
-| POST | `/api/events/{id}/book` | User | Book tickets: `{"tickets": 2}` |
-| POST | `/api/events/{id}/add-seats` | Admin | Add seats: `{"seats": 50}` |
-| GET | `/api/bookings/me` | User | Own bookings |
-| POST | `/api/bookings/{id}/cancel` | Owner | Cancel own booking |
+| Method | Endpoint             | Description              |
+| ------ | -------------------- | ------------------------ |
+| POST   | `/api/auth/register` | Register a new user      |
+| POST   | `/api/auth/login`    | Login and receive a JWT  |
+| GET    | `/api/auth/me`       | Get current user details |
 
-Search query parameters: `q`, `venue`, `category`, `date_from`, `date_to`, `min_price`, `max_price`.
+### Events
 
-## Data and business-rule notes
+| Method | Endpoint                           | Access        | Description              |
+| ------ | ---------------------------------- | ------------- | ------------------------ |
+| GET    | `/api/events`                      | Authenticated | List upcoming events     |
+| GET    | `/api/events/search`               | Authenticated | Search and filter events |
+| POST   | `/api/events`                      | Admin         | Create an event          |
+| PUT    | `/api/events/{event_id}`           | Admin         | Update an event          |
+| DELETE | `/api/events/{event_id}`           | Admin         | Delete an event          |
+| POST   | `/api/events/{event_id}/book`      | Authenticated | Book tickets             |
+| POST   | `/api/events/{event_id}/add-seats` | Admin         | Add seats                |
 
-- Event codes and user emails have database uniqueness constraints.
-- Prices are stored as fixed-precision numeric values; booking total is captured at booking time.
-- Ticket quantity uses Pydantic integer validation with a minimum of one.
-- Booking decrements inventory in a conditional database update to reduce overselling risk under concurrent requests. PostgreSQL is recommended for production concurrency.
-- Cancellation checks ownership, status and event start time before restoring inventory.
-- Events with booking history cannot be deleted, preserving booking audit history.
-- API timestamps must include a timezone. Store and send ISO-8601 timestamps with an explicit offset (prefer UTC `Z`).
+### Bookings
 
-## Deployment
+| Method | Endpoint                            | Access        | Description            |
+| ------ | ----------------------------------- | ------------- | ---------------------- |
+| GET    | `/api/bookings/me`                  | Authenticated | View personal bookings |
+| POST   | `/api/bookings/{booking_id}/cancel` | Booking owner | Cancel a booking       |
 
-### Render (backend and PostgreSQL)
+Protected endpoints require a bearer token:
 
-1. Push this repository to a new GitHub repository.
-2. In Render, create a Blueprint from the repository; Render reads `render.yaml`.
-3. Create/attach the PostgreSQL database and set `DATABASE_URL` from Render's internal database connection string if the blueprint does not populate it automatically.
-4. Set `SECRET_KEY` to a cryptographically random value, `ADMIN_EMAIL` to your own admin email, and `ADMIN_PASSWORD` to a strong unique password.
-5. Set `CORS_ORIGINS` to the exact deployed Vercel origin, e.g. `https://your-project.vercel.app`.
-6. Deploy and verify `/health` and `/docs`.
-
-### Vercel (frontend)
-
-1. Import the same GitHub repository into Vercel.
-2. Set **Root Directory** to `frontend`.
-3. Set `VITE_API_URL` to the deployed Render API origin (no trailing slash).
-4. Deploy. `vercel.json` configures SPA fallback when deploying from the repository root; if using `frontend` as root, add an equivalent rewrite in Vercel project settings if needed.
-5. Update Render `CORS_ORIGINS` to the final Vercel URL and redeploy the backend.
-
-Never commit `.env`, production credentials, database files or access tokens.
-
-## TDD and Git workflow
-
-The assessment asks for a visible Red-Green-Refactor history. Tests are included, but a ZIP cannot truthfully manufacture your local commit chronology. Create a fresh repository and make test-first commits as you work. Example sequence:
-
-```bash
-git init
-git add backend/tests
-git commit -m "test: define authentication and booking acceptance cases"
-git add backend/app
-git commit -m "feat: implement API and booking domain rules"
-git add frontend
-git commit -m "feat: build responsive React booking application"
-git add README.md render.yaml vercel.json
- git commit -m "docs: document setup, tests and deployment"
+```text
+Authorization: Bearer <access_token>
 ```
 
-For every commit where an AI tool contributed, add the required co-author trailer using the actual tool identity/email instructed by the assessment. Include two blank lines before `Co-authored-by`. Do not add a co-author trailer to commits that did not use AI.
+## Business Rules and Validation
 
-## My AI Usage
+- Event codes and user email addresses must be unique.
+- Ticket quantities must be positive integers.
+- Users cannot book tickets for events that have already started.
+- Booking requests cannot exceed available seat inventory.
+- Seat inventory is updated when bookings are confirmed.
+- Cancellation restores the booked seats.
+- Users cannot cancel another user's booking.
+- Repeated cancellation is rejected.
+- Bookings cannot be cancelled after the event begins.
+- Events with booking history cannot be deleted.
+- Administrators cannot add seats to events that have already started.
+- Booking totals are retained at the time of booking.
 
-**AI tools used:** ChatGPT (OpenAI).
+## Test-Driven Development
 
-**How it was used:** ChatGPT assisted with interpreting the assessment requirements, proposing the application architecture, scaffolding backend and frontend files, drafting automated tests, reviewing business-rule coverage, and preparing setup/deployment documentation. The developer must run the project, inspect generated code, resolve environment-specific issues, and verify every requirement before submission.
+The project includes automated acceptance tests covering authentication, event management, booking operations, and business-rule validation.
 
-**Reflection:** AI accelerated repetitive scaffolding and helped turn the specification into a checklist of API contracts and edge cases. It is not a substitute for engineering judgment: generated code must be reviewed, tested, and understood. I remain responsible for the final design, correctness, security, and explanation of implementation decisions.
+A specific business rule was implemented using a test-first Red-Green workflow.
 
-**Conversation history:** Add the complete, unedited export of every AI conversation used for this assessment to `prompts/` (or public share links in a text file). The assessment requires complete histories, not summaries. Redact secrets and personal information only. The included `prompts/README.md` explains what must be added; it is not a substitute for the actual exported history.
+### Red — Write the failing test
+
+An acceptance test was added to verify that administrators cannot add seats to an event that has already started.
+
+Initially, the test failed because the API allowed the operation.
+
+Commit:
+
+```text
+bfac514 test: reject adding seats after event starts
+```
+
+### Green — Implement the solution
+
+The API was updated to check the event start time and return HTTP 400 when an administrator attempts to add seats after the event has started.
+
+The new test passed.
+
+Commit:
+
+```text
+5552202 fix: prevent adding seats after event starts
+```
+
+### Verification
+
+The complete backend test suite was executed again, and all 10 tests passed.
+
+This documents the Red-Green cycle for the additional business rule. It does not claim that every feature in the application was developed through a complete Red-Green-Refactor cycle.
 
 ## Screenshots
 
-Add genuine screenshots of the running application to `screenshots/` before submission. Suggested captures: login/register, event discovery/search, booking confirmation, My Bookings, and admin event management. Do not submit placeholder or fabricated screenshots.
+The `screenshots/` directory contains genuine application captures demonstrating:
 
-## Before submitting
+1. Login screen.
+2. Admin dashboard.
+3. Published event.
+4. Booking confirmation.
+5. Booking cancellation.
+6. API documentation.
+7. API documentation endpoints.
+8. Backend test results.
 
-- [ ] Run all backend tests and frontend tests; fix failures.
-- [ ] Run the production frontend build.
-- [ ] Test all business rules manually against a real database.
-- [ ] Test using separate normal-user and admin accounts.
-- [ ] Verify deployed CORS, health endpoint, database persistence and environment variables.
-- [ ] Add genuine screenshots and actual test report.
-- [ ] Add complete unedited AI conversation exports in `prompts/`.
-- [ ] Review every file and understand the code for the interview.
-- [ ] Ensure first commit in the new repository is after receiving the assessment.
+## Deployment Configuration
+
+The repository includes configuration files for potential deployment using Render and Vercel.
+
+### Backend — Render
+
+1. Push the repository to GitHub.
+2. Create a Render Blueprint using the repository.
+3. Configure the backend service and PostgreSQL database.
+4. Set the required environment variables:
+   - `DATABASE_URL`
+   - `SECRET_KEY`
+   - `ADMIN_EMAIL`
+   - `ADMIN_PASSWORD`
+   - `CORS_ORIGINS`
+5. Deploy the backend.
+6. Verify the health endpoint and API documentation.
+
+### Frontend — Vercel
+
+1. Import the GitHub repository into Vercel.
+2. Configure `frontend` as the root directory.
+3. Set `VITE_API_URL` to the deployed backend API URL.
+4. Deploy the frontend.
+5. Configure backend CORS to allow the deployed frontend origin.
+
+**Note:** Deployment configuration is included in the repository. Actual deployment should only be considered complete after verifying the deployed application, database persistence, and environment configuration.
+
+## AI Usage Disclosure
+
+**AI Tool Used:** ChatGPT by OpenAI.
+
+ChatGPT was used as an assistance tool during development for:
+
+- Understanding and breaking down assessment requirements.
+- Planning the application architecture.
+- Assisting with backend and frontend implementation.
+- Drafting and reviewing automated tests.
+- Identifying edge cases and validating business rules.
+- Debugging implementation and environment issues.
+- Preparing documentation and submission materials.
+
+Generated code and suggestions were reviewed and tested during development.
+
+### Reflection
+
+AI assistance helped accelerate development and provided guidance during implementation and debugging. However, generated code requires careful review, testing, and understanding.
+
+I take responsibility for the final implementation, application behavior, security considerations, and the ability to explain the technical decisions made during development.
+
+### Conversation History
+
+The `prompts/` directory contains AI usage documentation and interaction summaries.
+
+Where the assessment requires complete, unedited AI conversation histories, the actual conversation exports or share links must be included. Summaries are not a replacement for complete conversation records.
+
+## Final Submission Checklist
+
+- [x] Backend application implemented.
+- [x] Frontend application implemented.
+- [x] JWT authentication and role-based authorization.
+- [x] Event creation and management.
+- [x] Ticket booking and cancellation.
+- [x] Seat inventory validation.
+- [x] Additional test for preventing seat additions after an event starts.
+- [x] Backend tests: 10 passed.
+- [x] Frontend tests: 2 passed.
+- [x] Frontend production build successful.
+- [x] Application screenshots included.
+- [x] AI usage documentation included.
+- [x] Add complete, unedited AI conversation exports if required.
+- [x] Verify the final GitHub repository and submission requirements.
+
+## GitHub Repository
+
+[https://github.com/rathod9141/incubyte-event-ticket-booking](https://github.com/rathod9141/incubyte-event-ticket-booking)
+
+---
+
+**Project:** Evently — Event Ticket Booking System
+**Assessment:** Incubyte Software Craftsperson Apprenticeship
+**Developer:** Vishal Rathod
