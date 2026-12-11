@@ -164,8 +164,20 @@ def book_event(event_id: int, payload: TicketsIn, db: Session = Depends(get_db),
 @app.post("/api/events/{event_id}/add-seats", response_model=EventOut)
 def add_seats(event_id: int, payload: SeatsIn, db: Session = Depends(get_db), _: User = Depends(admin_user)):
     event = db.get(Event, event_id)
-    if not event: raise HTTPException(status_code=404, detail="Event not found")
-    event.seats_available += payload.seats; db.commit(); db.refresh(event); return event
+
+    if not event:
+        raise HTTPException(status_code=404, detail="Event not found")
+
+    if aware(event.starts_at) <= now_utc():
+        raise HTTPException(
+            status_code=400,
+            detail="Cannot add seats to an event that has already started"
+        )
+
+    event.seats_available += payload.seats
+    db.commit()
+    db.refresh(event)
+    return event
 
 @app.get("/api/bookings/me", response_model=list[BookingOut])
 def my_bookings(db: Session = Depends(get_db), user: User = Depends(current_user)):
